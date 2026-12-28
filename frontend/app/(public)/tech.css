@@ -1541,6 +1541,9 @@ html[data-tech-theme="dark"] .tech .t-axis { --done: #3e9b2a; }
 .tech .t-hist span { font-size: 13px; color: var(--ink2); }
 .tech .t-trk__side { display: flex; flex-direction: column; gap: 14px; }
 .tech .t-trk__service { padding: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.tech .t-trk__salon { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 100%; }
+.tech .t-trk__salon + .t-trk__salon { margin-top: 8px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.tech .t-trk__srole { font-size: 13px; font-weight: 700; color: var(--foot-ink); }
 .tech .t-trk__sname { font-family: var(--t-font-head); font-stretch: 108%; font-weight: 800; font-size: 20px; line-height: 1.2; }
 .tech .t-trk__saddr { font-size: 14px; line-height: 1.6; color: var(--foot-ink); }
 .tech .t-trk__sphone { font-family: var(--t-font-head); font-weight: 800; font-size: 24px; color: #fff; min-height: 44px; display: inline-flex; align-items: center; }

@@ -2,6 +2,7 @@
  * View model of the repair status (KONTRAKT §3, design #status-naprawy).
  * Pure functions; labels come from the backend and are shown verbatim.
  */
+import { servicePoints, type ServicePoint } from "@/config/prokom";
 import type { TrackResponse } from "./contract";
 import { TIME_ZONE } from "./hours";
 
@@ -76,7 +77,22 @@ export function historyRows(res: TrackResponse): { label: string; code: string; 
   return sorted.map((h, i) => ({ label: h.status, code: h.status_code, at: formatDateTime(h.at), current: i === 0 }));
 }
 
-/** Google Maps route to the address returned by the backend (the "Twój serwis" block uses API data). */
-export function routeHref(address: string): string | null {
-  return address.trim() ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address.trim())}` : null;
+export type TrackPoints = { title: string; items: { role: string | null; point: ServicePoint }[] };
+
+/**
+ * Which salon the client should call and drive to (config/prokom.ts, chosen by the keys from the backend).
+ * Different drop-off and pickup → both, labelled; ready device → pickup only; unknown → every salon, no guessing.
+ */
+export function trackPoints(res: Pick<TrackResponse, "points" | "ready_for_pickup_at" | "is_finished">): TrackPoints {
+  const published = servicePoints.filter((p) => p.published);
+  const find = (key?: string | null) => published.find((p) => p.key === key) ?? null;
+  const arrival = find(res.points?.arrival);
+  const pickup = find(res.points?.pickup);
+  const leaving = !!res.ready_for_pickup_at || res.is_finished;
+  if (arrival && pickup && arrival !== pickup && !leaving) {
+    return { title: "Twoje salony", items: [{ role: "Przyjęcie sprzętu", point: arrival }, { role: "Odbiór sprzętu", point: pickup }] };
+  }
+  const one = pickup ?? arrival;
+  if (one) return { title: "Twój serwis", items: [{ role: null, point: one }] };
+  return { title: published.length > 1 ? "Nasze salony" : "Twój serwis", items: published.map((point) => ({ role: null, point })) };
 }

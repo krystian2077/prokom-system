@@ -70,4 +70,7 @@ EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+# IMAP host for copies of panel e-mails in "Sent" (services/sent_copy.py); empty = off.
+# Gmail stores sent mail by itself, so a copy there would be a duplicate.
+EMAIL_SENT_COPY_HOST = env("EMAIL_SENT_COPY_HOST", default="" if "gmail" in EMAIL_HOST else EMAIL_HOST)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@prokom-serwis.pl")

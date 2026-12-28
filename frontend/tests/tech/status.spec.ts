@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { servicePoints, telHref } from "../../config/prokom";
 
 const FIXTURES = path.resolve(__dirname, "../../../tests/tech/fixtures");
 const fx = (name: string) => JSON.parse(fs.readFileSync(path.join(FIXTURES, `${name}.json`), "utf8"));
@@ -25,7 +26,7 @@ async function mockTrack(page: Page, body: Record<string, unknown> = OK) {
 test.describe("desktop 1440", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("check status → axis from stages, details without empty rows, service from the API", async ({ page }) => {
+  test("check status → axis from stages, details without empty rows, both salons when the point is unknown", async ({ page }) => {
     await mockTrack(page);
     await page.goto("/track");
     await expect(page.getByRole("heading", { level: 1, name: "Status naprawy" })).toBeVisible();
@@ -41,8 +42,22 @@ test.describe("desktop 1440", () => {
     await expect(stages.first()).toContainText("Przyjęte");
     await expect(card.locator(".t-kv dt")).toHaveText(["Urządzenie", "Zgłoszony problem", "Zgłoszono", "Dostarczenie", "Zwrot"]);
     await expect(card).not.toContainText("—");
-    await expect(card.locator(".t-trk__service")).toContainText(OK.service.address);
+    await expect(card.locator(".t-trk__salon")).toHaveCount(servicePoints.filter((p) => p.published).length);
     await expect(card.locator(".t-hist li")).toHaveCount(1);
+  });
+
+  test("client chose Zakopane → only Zakopane: address, phone and route (28.12)", async ({ page }) => {
+    const zak = servicePoints.find((p) => p.key === "zakopane")!;
+    await mockTrack(page, { ...OK, points: { arrival: "zakopane", pickup: "zakopane" } });
+    await page.goto(`/track?ref=${encodeURIComponent(OK.repair_number)}`);
+    await page.getByLabel("4 ostatnie cyfry telefonu").fill("0234");
+    await page.getByRole("button", { name: "Sprawdź", exact: true }).click();
+    const box = page.locator(".t-trk__service");
+    await expect(box.locator(".t-trk__salon")).toHaveCount(1);
+    await expect(box).toContainText(zak.street!);
+    await expect(box).not.toContainText("Rabka");
+    await expect(box.locator(`a[href="${telHref(zak.phone)}"]`)).toBeVisible();
+    await expect(box.getByRole("link", { name: /Wyznacz trasę/ })).toHaveAttribute("href", new RegExp(`destination=${zak.geo!.lat},${zak.geo!.lng}$`));
   });
 
   test("wrong data → one message that reveals nothing", async ({ page }) => {

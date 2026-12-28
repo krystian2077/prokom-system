@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { TrackResponse } from "@/lib/tech/contract";
 import { MAX_REPAIRS, STORAGE_KEY, clearRepairs, endedAtFrom, isSaved, loadRepairs, removeRepair, saveRepair, updateFromTrack } from "@/lib/tech/my-repairs";
-import { detailRows, formatMoney, historyRows, routeHref, stageViews } from "@/lib/tech/track";
+import { detailRows, formatMoney, historyRows, stageViews } from "@/lib/tech/track";
 
 const FIXTURES = path.resolve(__dirname, "../../../tests/tech/fixtures");
 const base: TrackResponse = JSON.parse(fs.readFileSync(path.join(FIXTURES, "track-200-received.json"), "utf8")).response.body;
@@ -161,10 +161,8 @@ describe("status view model", () => {
     expect(h[0].current).toBe(true);
   });
 
-  it("money and route helpers", () => {
+  it("money helper", () => {
     expect(formatMoney(null)).toBeNull();
     expect(formatMoney("1200.5")).toBe("1200,50 zł".replace("1200", (1200).toLocaleString("pl-PL")));
-    expect(routeHref("34-700 Rabka-Zdrój, ul. Orkana 16B")).toMatch(/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/);
-    expect(routeHref(" ")).toBeNull();
   });
 });
