@@ -18,6 +18,10 @@ class MessageTemplateViewSet(viewsets.ReadOnlyModelViewSet):
         qs = MessageTemplate.objects.all()
         if self.action == "list" and self.request.query_params.get("active_only", "1") == "1":
             qs = qs.filter(is_active=True)
+        # The status window asks with ?trigger=<status>; ignored, it would suggest a message for another status.
+        trigger = self.request.query_params.get("trigger")
+        if self.action == "list" and trigger:
+            qs = qs.filter(suggested_for_status=trigger)
         return qs.order_by("channel", "sort_order", "name")
 
     def get_serializer_class(self):

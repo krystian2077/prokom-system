@@ -12,7 +12,7 @@ class MessageTemplateListSerializer(serializers.ModelSerializer):
         model = MessageTemplate
         fields = [
             "id", "name", "channel", "channel_display", "message_type", "message_type_display",
-            "subject", "suggested_for_status", "is_active", "sort_order",
+            "subject", "body", "suggested_for_status", "is_active", "sort_order",
         ]
 
 
