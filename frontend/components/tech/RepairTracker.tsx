@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { telHref } from "@/config/prokom";
+import { line, pointEmail, telHref } from "@/config/prokom";
 import type { TrackResponse } from "@/lib/tech/contract";
-import { ACCOUNT_HREF } from "@/lib/tech/nav";
-import { detailRows, historyRows, routeHref, stageViews } from "@/lib/tech/track";
+import { ACCOUNT_HREF, directionsUrl } from "@/lib/tech/nav";
+import { hoursLong, pointAddress, pointPhoneDisplay } from "@/lib/tech/point-format";
+import { detailRows, historyRows, stageViews, trackPoints } from "@/lib/tech/track";
 import { CATEGORY_ICON } from "@/lib/tech/repair-form";
 import { DEVICE_CATEGORIES } from "@/types/repair";
 import { DeviceGlyph, IconArrowUpRight, IconCheck, IconClose } from "./icons";
@@ -16,14 +17,15 @@ function iconFor(label: string) {
 /**
  * Repair status (design #status-naprawy, KONTRAKT §3): 5-stage axis from `stages`,
  * interruption on its stage, details without empty rows, history with backend labels,
- * "Twój serwis" from the API response (not from config), call button.
+ * the salon the client chose (keys from the API, contact data from config), call button.
  */
 export function RepairTracker({ data, onRefresh, refreshing = false }: { data: TrackResponse; onRefresh?: () => void; refreshing?: boolean }) {
   const stages = stageViews(data);
   const details = detailRows(data);
   const history = historyRows(data);
-  const s = data.service;
-  const route = routeHref(s.address);
+  const salons = trackPoints(data);
+  // one salon → its own number; two → the general line, which serves both
+  const callPhone = salons.items.length === 1 ? salons.items[0].point.phone : line.phone;
   const tone = data.is_interrupted ? "is-bad" : data.is_finished ? "is-ok" : "";
   return (
     <article className="t-card t-trk__card" aria-labelledby="t-trk-device" data-status-code={data.status_code}>
@@ -104,31 +106,30 @@ export function RepairTracker({ data, onRefresh, refreshing = false }: { data: T
         <div className="t-trk__side">
           <section className="t-dark t-trk__service" aria-labelledby="t-trk-srv">
             <span className="t-eyebrow t-eyebrow--dark" id="t-trk-srv">
-              Twój serwis
+              {salons.title}
             </span>
-            {s.name ? <b className="t-trk__sname">{s.name}</b> : null}
-            {s.address || s.hours ? (
-              <span className="t-trk__saddr">
-                {s.address}
-                {s.address && s.hours ? <br /> : null}
-                {s.hours}
-              </span>
-            ) : null}
-            {s.phone ? (
-              <a href={telHref(s.phone)} className="t-trk__sphone" data-track="telefon_klik" data-track-miejsce="status">
-                {s.phone}
-              </a>
-            ) : null}
-            {s.email ? (
-              <a href={`mailto:${s.email}`} className="t-trk__smail">
-                {s.email}
-              </a>
-            ) : null}
-            {route ? (
-              <a href={route} className="t-btn t-btn--sm t-trk__route" target="_blank" rel="noopener noreferrer">
-                Wyznacz trasę <IconArrowUpRight />
-              </a>
-            ) : null}
+            {salons.items.map(({ role, point }) => (
+              <div key={point.key} className="t-trk__salon" data-punkt={point.key}>
+                {role ? <span className="t-trk__srole">{role}</span> : null}
+                <b className="t-trk__sname">{point.name}</b>
+                <span className="t-trk__saddr">
+                  {pointAddress(point)}
+                  <br />
+                  {hoursLong(point)}
+                </span>
+                <a href={telHref(point.phone)} className="t-trk__sphone" data-track="telefon_klik" data-track-miejsce="status" data-track-punkt={point.key}>
+                  {pointPhoneDisplay(point)}
+                </a>
+                <a href={`mailto:${pointEmail(point).email}`} className="t-trk__smail">
+                  {pointEmail(point).email}
+                </a>
+                {point.geo ? (
+                  <a href={directionsUrl(point.geo)} className="t-btn t-btn--sm t-trk__route" target="_blank" rel="noopener noreferrer" aria-label={`Wyznacz trasę: ${point.name}`}>
+                    Wyznacz trasę <IconArrowUpRight />
+                  </a>
+                ) : null}
+              </div>
+            ))}
           </section>
           <div className="t-trk__login">
             <b>Chcesz widzieć wszystkie naprawy?</b>
@@ -137,13 +138,11 @@ export function RepairTracker({ data, onRefresh, refreshing = false }: { data: T
           </div>
         </div>
       </div>
-      {s.phone ? (
-        <div className="t-trk__callbar">
-          <a href={telHref(s.phone)} className="t-btn t-btn--acc" data-track="telefon_klik" data-track-miejsce="status_pasek">
-            Zadzwoń do serwisu
-          </a>
-        </div>
-      ) : null}
+      <div className="t-trk__callbar">
+        <a href={telHref(callPhone)} className="t-btn t-btn--acc" data-track="telefon_klik" data-track-miejsce="status_pasek">
+          Zadzwoń do serwisu
+        </a>
+      </div>
     </article>
   );
 }

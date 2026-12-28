@@ -3,10 +3,14 @@ Renderowanie szablonu (zmienne {{...}}) i wysyłka e-mail / SMS.
 E-mail: Django send_mail / EmailMultiAlternatives (HTML). SMS: stub (konfiguracja SMSAPI później).
 """
 import re
-from django.core.mail import send_mail, EmailMultiAlternatives
+from email.utils import make_msgid, parseaddr
+
+from django.core.mail import EmailMultiAlternatives
 from django.conf import settings
 from django.template.loader import render_to_string
 from django.utils import timezone
+
+from apps.communications.services.sent_copy import save_copy_to_sent
 
 
 # Dozwolone zmienne w szablonach
@@ -54,24 +58,35 @@ def render_template_body(text, context):
     return result
 
 
-def send_email(to_email, subject, body, fail_silently=True):
-    """Wysyła e-mail zwykły (plain text)."""
-    from_email = getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@prokom.pl")
-    return send_mail(
-        subject,
-        body,
-        from_email,
-        [to_email],
-        fail_silently=fail_silently,
-    )
-
-
-def send_email_html(to_email, subject, body_plain, html_content, fail_silently=True):
-    """Wysyła e-mail w wersji plain text + HTML (klient zobaczy HTML, fallback: plain)."""
+def _deliver(to_email, subject, body_plain, html_content=None, *, fail_silently=True, keep_copy=False):
+    """
+    keep_copy: also store the message in the mailbox's "Sent" folder. Only for messages staff send
+    from the panel — never for verification codes or password resets (shared mailbox).
+    """
     from_email = getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@prokom.pl")
     msg = EmailMultiAlternatives(subject, body_plain, from_email, [to_email])
-    msg.attach_alternative(html_content, "text/html")
-    return msg.send(fail_silently=fail_silently)
+    if html_content is not None:
+        msg.attach_alternative(html_content, "text/html")
+    if keep_copy:
+        # Fixed here, otherwise the copy would get its own Message-ID and replies would not thread.
+        domain = parseaddr(from_email)[1].rpartition("@")[2]
+        msg.extra_headers["Message-ID"] = make_msgid(domain=domain or None)
+    sent = msg.send(fail_silently=fail_silently)
+    if sent and keep_copy:
+        save_copy_to_sent(msg)
+    return sent
+
+
+def send_email(to_email, subject, body, fail_silently=True, *, keep_copy=False):
+    """Wysyła e-mail zwykły (plain text)."""
+    return _deliver(to_email, subject, body, fail_silently=fail_silently, keep_copy=keep_copy)
+
+
+def send_email_html(to_email, subject, body_plain, html_content, fail_silently=True, *, keep_copy=False):
+    """Wysyła e-mail w wersji plain text + HTML (klient zobaczy HTML, fallback: plain)."""
+    return _deliver(
+        to_email, subject, body_plain, html_content, fail_silently=fail_silently, keep_copy=keep_copy
+    )
 
 
 def _format_money_pl_email(value):
@@ -534,7 +549,7 @@ def send_template_to_repair(template, repair, sent_by=None):
             )
             return log, False
         try:
-            send_email(recipient, subject, body)
+            send_email(recipient, subject, body, keep_copy=True)
             log = CommunicationLog.objects.create(
                 repair=repair,
                 template=template,
@@ -857,9 +872,11 @@ def send_freeform_email_to_repair_client(repair, subject, body_plain, sent_by, *
     try:
         if html_content:
             html_full = (html_content or "").rstrip() + _outbound_client_email_footer_html(repair)
-            send_email_html(recipient, full_subject, body_with_footer, html_full, fail_silently=fail_silently)
+            send_email_html(
+                recipient, full_subject, body_with_footer, html_full, fail_silently=fail_silently, keep_copy=True
+            )
         else:
-            send_email(recipient, full_subject, body_with_footer, fail_silently=fail_silently)
+            send_email(recipient, full_subject, body_with_footer, fail_silently=fail_silently, keep_copy=True)
         log = CommunicationLog.objects.create(
             repair=repair,
             template=None,

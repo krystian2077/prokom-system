@@ -112,6 +112,8 @@ export type TrackResponse = {
   cost: TrackCost;
   history: TrackHistoryEntry[];
   service: TrackService;
+  /** Salon keys from the client's choice in the form; null = unknown. Missing in answers of an older backend. */
+  points?: { arrival: string | null; pickup: string | null };
 };
 
 export type InquiryPayload = { first_name: string; last_name: string; phone: string; email: string; interest: string; message: string };

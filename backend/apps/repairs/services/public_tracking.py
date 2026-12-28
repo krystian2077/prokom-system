@@ -110,6 +110,22 @@ def _service_block():
     }
 
 
+def _point_keys(repair):
+    """
+    Salon keys chosen in the public form ("rabka" / "zakopane"), None when unknown (e.g. counter intake).
+    Same reading of the client notes as in the e-mails; the notes themselves are never exposed.
+    """
+    from apps.communications.services.send import email_logistics_context
+
+    logistics = email_logistics_context(repair)
+    arrival = logistics["dropoff_point"] or logistics["parcel_point"]
+    pickup = logistics["pickup_point"]
+    return {
+        "arrival": arrival["key"] if arrival else None,
+        "pickup": pickup["key"] if pickup else None,
+    }
+
+
 def build_public_tracking_payload(repair):
     """Buduje komplet danych o naprawie widocznych dla klienta na stronie /track."""
     status_value = repair.status
@@ -163,4 +179,5 @@ def build_public_tracking_payload(repair):
         "cost": cost,
         "history": deduped,
         "service": _service_block(),
+        "points": _point_keys(repair),
     }
