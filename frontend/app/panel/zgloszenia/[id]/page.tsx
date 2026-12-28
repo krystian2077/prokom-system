@@ -82,7 +82,6 @@ export default function PanelRepairDetailPage() {
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null);
   const [sendEmailError, setSendEmailError] = useState<string | null>(null);
   const [sendingEmail, setSendingEmail] = useState(false);
-  const [smsDraft, setSmsDraft] = useState("");
 
   const eligibleEmailTemplates = useMemo(() => {
     const status = data?.status ?? "";
@@ -93,14 +92,6 @@ export default function PanelRepairDetailPage() {
       return !sf || sf === status;
     });
   }, [emailTemplates, data?.status]);
-
-  const smsMeta = useMemo(() => {
-    const len = smsDraft.length;
-    const chunks = Math.max(1, Math.ceil(Math.max(0, len) / 160));
-    const cap = chunks * 160;
-    const tone = len >= 155 ? "red" : len >= 130 ? "amber" : "green";
-    return { len, chunks, cap, tone };
-  }, [smsDraft]);
 
   const commTimelineEvents = useMemo(() => {
     return timeline.filter((ev) => {
@@ -134,25 +125,6 @@ export default function PanelRepairDetailPage() {
     void loadAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, params.id]);
-
-  useEffect(() => {
-    const id = params.id;
-    if (!id) return;
-    const key = `draft-sms-zgloszenie-${id}`;
-    const saved = localStorage.getItem(key);
-    if (saved) setSmsDraft(saved);
-  }, [params.id]);
-
-  useEffect(() => {
-    const id = params.id;
-    if (!id) return;
-    const key = `draft-sms-zgloszenie-${id}`;
-    const t = window.setTimeout(() => {
-      if (smsDraft.trim()) localStorage.setItem(key, smsDraft);
-      else localStorage.removeItem(key);
-    }, 1000);
-    return () => window.clearTimeout(t);
-  }, [params.id, smsDraft]);
 
   useEffect(() => {
     const loadTemplates = async () => {
@@ -549,39 +521,6 @@ export default function PanelRepairDetailPage() {
                     </button>
                   </form>
                 )}
-
-                {commTab === "messages" ? (
-                  <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--s1)] p-4">
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ink2)]">
-                      Robocza treść SMS
-                    </div>
-                    <p className="mt-1 text-xs text-[var(--muted)]">
-                      Szkic zapisywany lokalnie w tej przeglądarce — przygotuj SMS przed wysyłką z modułu komunikacji.
-                    </p>
-                    <textarea
-                      value={smsDraft}
-                      onChange={(e) => setSmsDraft(e.target.value)}
-                      rows={3}
-                      placeholder="Treść SMS do klienta…"
-                      className="mt-3 w-full resize-y rounded-xl border border-[var(--border)] bg-[#111318] px-3 py-2 text-sm text-[var(--white)] outline-none focus:border-[#3b82f6]"
-                    />
-                    <div
-                      className="mt-2 text-xs font-semibold"
-                      style={{
-                        color:
-                          smsMeta.tone === "red"
-                            ? "#f87171"
-                            : smsMeta.tone === "amber"
-                              ? "#fbbf24"
-                              : "#86efac",
-                      }}
-                    >
-                      {smsMeta.chunks === 1
-                        ? `${smsMeta.len} / 160 znaków`
-                        : `${smsMeta.chunks} SMS (${smsMeta.len} / ${smsMeta.cap})`}
-                    </div>
-                  </div>
-                ) : null}
               </div>
 
               {sendEmailError && commTab === "messages" && (
