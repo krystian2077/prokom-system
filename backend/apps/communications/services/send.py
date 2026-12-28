@@ -549,7 +549,8 @@ def send_template_to_repair(template, repair, sent_by=None):
             )
             return log, False
         try:
-            send_email(recipient, subject, body, keep_copy=True)
+            # Not silent: a refused message must be logged as failed, not as sent.
+            send_email(recipient, subject, body, fail_silently=False, keep_copy=True)
             log = CommunicationLog.objects.create(
                 repair=repair,
                 template=template,
