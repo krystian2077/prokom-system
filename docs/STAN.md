@@ -136,7 +136,7 @@ Szef chce pokazać: Apple DEP, CTO, AppleCare+ i program iLeader (AB, ileader.ab
   - `communications/tasks.py` woła `send_template_to_repair(..., sent_by_id=…)`, a funkcja zna tylko `sent_by` → automatyczne powiadomienia z reguł padną z `TypeError`. Na produkcji nie ma reguł ani szablonów, więc dziś bez skutku.
   - Okno „Zmień status”: 28.12 dodane do bazy produkcyjnej 4 szablony „Panel klienta” (zgoda Krystiana: „Tak, dodaj”): `in_diagnostics`, `waiting_for_parts`, `in_repair`, `unrepairable`. Celowo bez `ready_for_pickup` i `quote_sent`, bo tam idzie osobny mail. Edycja i wyłączanie: Django admin → Szablony wiadomości. Przyciski SMS w tym oknie ukryte (zgoda Krystiana, 28.12).
   - **SMS-y mają nie działać (decyzja Krystiana, 28.12)** — bramki nie podłączamy. `send_sms` to zaślepka: nie zakładać szablonów z kanałem SMS, bo log zapisałby „sent” bez wysyłki.
-  - Pozostałe ślady SMS w panelu (do decyzji): napis „▶ Wyślij SMS do klienta” na pulpicie przy gotowych naprawach (`panel/dashboard`) i pole „Robocza treść SMS” na stronie zgłoszenia (`panel/zgloszenia/[id]`).
+  - Ślad SMS w panelu do decyzji: domyślny tytuł zadania „Napisać do klienta (SMS / e-mail)” (`RepairTasksPanel`). Pole SMS na stronie zgłoszenia i napis na pulpicie usunięte (zgoda Krystiana, 28.12).
   - Mail z podziękowaniem domyślnie idzie z `fail_silently=True` → odrzucony też ma „sent”.
 - [zgłoszenie 19.11, ZROBIONE #160] Ekran sukcesu na telefonie (390 px): numer zgłoszenia łamie się w środku („PROKOM/RMA/2/20” + „26”) — łamać tylko po ukośnikach (`overflow-wrap` + `<wbr>` po „/”) albo zmniejszyć krój numeru.
 - [katalog 19.11] View Transitions katalog → karta (§3) — nie zrobione (Next 14 bez wbudowanego API dla nawigacji klienta). Przechył kart zrobiony w #144.
