@@ -132,7 +132,7 @@ Szef chce pokazać: Apple DEP, CTO, AppleCare+ i program iLeader (AB, ileader.ab
 
 - **Komunikaty z panelu (znalezione 28.12, do decyzji Krystiana):**
   - `communications/tasks.py` woła `send_template_to_repair(..., sent_by_id=…)`, a funkcja zna tylko `sent_by` → automatyczne powiadomienia z reguł padną z `TypeError`. Na produkcji nie ma reguł ani szablonów, więc dziś bez skutku.
-  - Okno „Zmień status” (`WorkerStatusChangeModal`) wysyła `/communications/send/` z `channel` + `content`, a backend wymaga `template_id` → 400, SMS/e-mail z tego okna nie wychodzi.
+  - Okno „Zmień status” wysyła już e-mail (#210), ale sekcja wiadomości pokaże się dopiero, gdy w Django adminie będą szablony z kanałem „Panel klienta” i statusem w „sugerowany przy statusie”. **Treści do ustalenia z Krystianem.**
   - `send_sms` to zaślepka: nic nie wysyła, a w logu zapisuje „sent”.
   - Mail z podziękowaniem domyślnie idzie z `fail_silently=True` → odrzucony też ma „sent”.
 - [zgłoszenie 19.11, ZROBIONE #160] Ekran sukcesu na telefonie (390 px): numer zgłoszenia łamie się w środku („PROKOM/RMA/2/20” + „26”) — łamać tylko po ukośnikach (`overflow-wrap` + `<wbr>` po „/”) albo zmniejszyć krój numeru.
