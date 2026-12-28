@@ -133,7 +133,7 @@ Szef chce pokazać: Apple DEP, CTO, AppleCare+ i program iLeader (AB, ileader.ab
 
 - **Komunikaty z panelu (znalezione 28.12, do decyzji Krystiana):**
   - `communications/tasks.py` woła `send_template_to_repair(..., sent_by_id=…)`, a funkcja zna tylko `sent_by` → automatyczne powiadomienia z reguł padną z `TypeError`. Na produkcji nie ma reguł ani szablonów, więc dziś bez skutku.
-  - Okno „Zmień status” wysyła już e-mail (#210), ale sekcja wiadomości pokaże się dopiero, gdy w Django adminie będą szablony z kanałem „Panel klienta” i statusem w „sugerowany przy statusie”. **Treści do ustalenia z Krystianem.**
+  - Okno „Zmień status”: 28.12 dodane do bazy produkcyjnej 4 szablony „Panel klienta” (zgoda Krystiana: „Tak, dodaj”): `in_diagnostics`, `waiting_for_parts`, `in_repair`, `unrepairable`. Celowo bez `ready_for_pickup` i `quote_sent`, bo tam idzie osobny mail. Edycja i wyłączanie: Django admin → Szablony wiadomości. Do decyzji: ukrycie przycisków SMS w tym oknie (zmiana wyglądu panelu).
   - **SMS-y mają nie działać (decyzja Krystiana, 28.12)** — bramki nie podłączamy. `send_sms` to zaślepka: nie zakładać szablonów z kanałem SMS, bo log zapisałby „sent” bez wysyłki.
   - Mail z podziękowaniem domyślnie idzie z `fail_silently=True` → odrzucony też ma „sent”.
 - [zgłoszenie 19.11, ZROBIONE #160] Ekran sukcesu na telefonie (390 px): numer zgłoszenia łamie się w środku („PROKOM/RMA/2/20” + „26”) — łamać tylko po ukośnikach (`overflow-wrap` + `<wbr>` po „/”) albo zmniejszyć krój numeru.
