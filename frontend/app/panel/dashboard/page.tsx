@@ -163,7 +163,7 @@ function nextAction(item: RepairRequestListItem) {
   const tags = item.auto_tags ?? [];
   const urgent = tags.includes("pilne") || priorityRank(item.priority) <= 1;
 
-  if (s === "ready_for_pickup") return { text: "▶ Wyślij SMS do klienta", tone: "good" as const };
+  if (s === "ready_for_pickup") return { text: "▶ Gotowe do odbioru", tone: "good" as const };
   if (s === "waiting_for_parts" || tags.includes("czeka_na_czesc")) return { text: "▶ Przygotuj montaż po dostawie", tone: "warn" as const };
   if (urgent) return { text: "▶ Wykonaj teraz", tone: "urgent" as const };
   if (["in_testing"].includes(s) || s.startsWith("testing_")) return { text: "▶ Zakończ test końcowy", tone: "warn" as const };
