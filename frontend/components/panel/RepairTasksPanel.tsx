@@ -23,7 +23,7 @@ const QUICK_TEMPLATES: Array<{
   {
     id: "message",
     label: "Napisać do klienta",
-    defaultTitle: (n) => `Napisać do klienta (SMS / e-mail) — ${n}`,
+    defaultTitle: (n) => `Napisać do klienta (e-mail) — ${n}`,
   },
   {
     id: "client_update",
