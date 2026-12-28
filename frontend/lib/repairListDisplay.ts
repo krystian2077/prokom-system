@@ -185,7 +185,7 @@ export function nextAction(item: RepairRequestListItem) {
   const s = (item.status ?? "").toLowerCase();
   const urgent = (item.auto_tags ?? []).includes("pilne");
 
-  if (s === "ready_for_pickup") return { text: "▶ Wyślij SMS do klienta", tone: "good" as const };
+  if (s === "ready_for_pickup") return { text: "▶ Gotowe do odbioru", tone: "good" as const };
   if (s === "waiting_for_parts" || (item.auto_tags ?? []).includes("czeka_na_czesc"))
     return { text: "▶ Przygotuj montaż po dostawie", tone: "warn" as const };
   if (urgent) return { text: "▶ Wykonaj teraz", tone: "urgent" as const };
