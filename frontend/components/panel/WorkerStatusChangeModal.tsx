@@ -82,7 +82,8 @@ export function WorkerStatusChangeModal({
     if (!open) return;
     setSavedBanner(null);
     setNotes("");
-    setSuggestedMessage("");
+    // The suggested message is not cleared here: this also runs when currentStatus changes after saving,
+    // and the fetch below would not run again, so the send button disappeared.
 
     // Pobierz prefill (sugerowany status) ze store'a
     const prefill = useWorkerStore.getState().statusModalPrefillNewStatus;
@@ -175,17 +176,11 @@ export function WorkerStatusChangeModal({
     }
   };
 
-  const sendSuggested = async (channel: "sms" | "email" | "both") => {
+  // E-mail only: PRO-KOM does not send SMS (decision 28.12.2026).
+  const sendSuggested = async () => {
     if (!token || !suggestedMessage.trim()) return;
     try {
-      if (channel === "both") {
-        await Promise.all([
-          api.post(`/communications/send/`, { repair_id: repairId, channel: "sms", content: suggestedMessage }, token),
-          api.post(`/communications/send/`, { repair_id: repairId, channel: "email", content: suggestedMessage }, token),
-        ]);
-      } else {
-        await api.post(`/communications/send/`, { repair_id: repairId, channel, content: suggestedMessage }, token);
-      }
+      await api.post(`/communications/send/`, { repair_id: repairId, channel: "email", content: suggestedMessage }, token);
       addToast("✓ Wiadomość wysłana", "success");
       setSavedBanner("✓ Status i komunikat zostały zapisane");
       onClose();
@@ -323,24 +318,10 @@ export function WorkerStatusChangeModal({
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => void sendSuggested("sms")}
-                    className="rounded-xl border border-[#3b82f6]/40 bg-[#3b82f6]/15 px-3 py-2 text-xs font-semibold text-[#bfdbfe] hover:bg-[#3b82f6]/25"
-                  >
-                    Wyślij SMS
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void sendSuggested("email")}
+                    onClick={() => void sendSuggested()}
                     className="rounded-xl border border-[#3b82f6]/40 bg-[#3b82f6]/15 px-3 py-2 text-xs font-semibold text-[#bfdbfe] hover:bg-[#3b82f6]/25"
                   >
                     Wyślij e-mail
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void sendSuggested("both")}
-                    className="rounded-xl border border-[#3b82f6]/40 bg-[#3b82f6]/15 px-3 py-2 text-xs font-semibold text-[#bfdbfe] hover:bg-[#3b82f6]/25"
-                  >
-                    Wyślij oba
                   </button>
                 </div>
               ) : null}
